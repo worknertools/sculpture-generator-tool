@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 破损风化混凝土 - 球面圆形立体生成器</title>
+    <style>
+        :root {
+            --bg: #808080; 
+            --panel: #f2f2f2;
+            --text: #18181b;
+            --border: #e4e4e7;
+            --accent: #000000;
+        }
+/* 全局盒模型与排版 */
+html { 
+    -webkit-box-sizing: border-box; 
+    -moz-box-sizing: border-box; 
+    box-sizing: border-box; 
+}
+*, *:before, *:after { 
+    -webkit-box-sizing: inherit; 
+    -moz-box-sizing: inherit; 
+    box-sizing: inherit; 
+}
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #808080; 
+    background-color: var(--bg);
+    color: #18181b; 
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex;
+    -webkit-box-align: stretch; 
+    -ms-flex-align: stretch; 
+    -webkit-align-items: stretch; 
+    align-items: stretch;
+    height: 100vh;
+    overflow: hidden;
+}
+/* 左侧面板布局 */
+.controls {
+    background: #f2f2f2; 
+    background: var(--panel);
+    padding: 25px;
+    width: 100%;
+    max-width: 330px;
+    -webkit-flex-shrink: 0; 
+    -ms-flex-negative: 0; 
+    flex-shrink: 0;
+    border: none;
+    overflow-y: auto;
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex;
+    -webkit-box-orient: vertical; 
+    -webkit-box-direction: normal; 
+    -ms-flex-direction: column; 
+    -webkit-flex-direction: column; 
+    flex-direction: column;
+}
+/* 右侧画布布局 */
+.canvas-area {
+    -webkit-box-flex: 1; 
+    -ms-flex: 1; 
+    -webkit-flex: 1; 
+    flex: 1;
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex;
+    -webkit-box-orient: vertical; 
+    -webkit-box-direction: normal; 
+    -ms-flex-direction: column; 
+    -webkit-flex-direction: column; 
+    flex-direction: column;
+    -webkit-box-align: center; 
+    -ms-flex-align: center; 
+    -webkit-align-items: center; 
+    align-items: center;
+    -webkit-box-pack: center; 
+    -ms-flex-pack: center; 
+    -webkit-justify-content: center; 
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    min-height: 0;
+    min-width: 0;
+}
+canvas {
+    background: #030303;
+    border: none;
+    display: block;
+    cursor: default;
+    -webkit-flex-shrink: 0; 
+    -ms-flex-negative: 0; 
+    flex-shrink: 0;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -ms-touch-action: none;
+    touch-action: none;
+}
+.control-group { margin-bottom: 14px; width: 100%; }
+.color-row { 
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex; 
+    width: 100%; 
+}
+.color-row > .color-col + .color-col { margin-left: 10px; }
+.color-col { 
+    -webkit-box-flex: 1; 
+    -ms-flex: 1; 
+    -webkit-flex: 1; 
+    flex: 1; 
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex; 
+    -webkit-box-orient: vertical; 
+    -webkit-box-direction: normal; 
+    -ms-flex-direction: column; 
+    -webkit-flex-direction: column; 
+    flex-direction: column; 
+    min-width: 0; 
+}
+.color-col > span { margin-bottom: 4px; }
+.control-group label, .control-group .group-title {
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex;
+    -webkit-box-pack: justify; 
+    -ms-flex-pack: justify; 
+    -webkit-justify-content: space-between; 
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #3f3f46;
+}
+/* 统一的滑块样式 */
+input[type="range"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 100%;
+    cursor: pointer;
+    background: transparent;
+    margin: 4px 0;
+    outline: none;
+    --range-progress: 50%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    background: #e4e4e7;
+    background: linear-gradient(to right, var(--accent) var(--range-progress, 0%), var(--border) var(--range-progress, 0%));
+    border-radius: 2px;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 14px;
+    width: 14px;
+    border-radius: 50%;
+    background: #000000;
+    background: var(--accent);
+    cursor: pointer;
+    margin-top: -5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+input[type="range"]::-moz-range-track {
+    width: 100%;
+    height: 4px;
+    background: #e4e4e7;
+    background: var(--border);
+    border-radius: 2px;
+}
+input[type="range"]::-moz-range-progress {
+    background: #000000;
+    background: var(--accent);
+    height: 4px;
+    border-radius: 2px;
+}
+input[type="range"]::-moz-range-thumb {
+    height: 14px;
+    width: 14px;
+    border: none;
+    border-radius: 50%;
+    background: #000000;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+/* 自定义取色器 */
+.color-input-wrapper {
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex;
+    -webkit-box-align: center; 
+    -ms-flex-align: center; 
+    -webkit-align-items: center; 
+    align-items: center;
+    border: 1px solid #e4e4e7; 
+    border: 1px solid var(--border);
+    border-radius: 0;
+    overflow: hidden;
+    background: #ffffff;
+    height: 20px;
+    width: 100%;
+}
+.color-input-wrapper input[type="color"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 24px;
+    height: 100%;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+    background: none;
+}
+.color-input-wrapper input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.color-input-wrapper input[type="color"]::-webkit-color-swatch {
+    border: none;
+    border-right: 1px solid #e4e4e7;
+    border-right: 1px solid var(--border);
+    border-radius: 0;
+}
+.color-input-wrapper input[type="text"] {
+    -webkit-box-flex: 1; 
+    -ms-flex: 1; 
+    -webkit-flex: 1; 
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: none;
+    outline: none;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: #000000;
+    color: var(--accent);
+    background: transparent;
+    text-align: center;
+    line-height: 18px;
+    min-width: 0;
+}
+button, .upload-btn {
+    display: block; 
+    width: 100%; 
+    background: #000000; 
+    background: var(--accent); 
+    color: white;
+    border: none; 
+    padding: 12px; 
+    font-weight: 600; 
+    font-size: 0.9rem;
+    cursor: pointer; 
+    text-align: center; 
+    margin-top: 10px; 
+    margin-bottom: 16px; 
+    -webkit-transition: 0.2s;
+    transition: 0.2s;
+}
+.upload-btn {
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex;
+    -webkit-box-pack: center; 
+    -ms-flex-pack: center; 
+    -webkit-justify-content: center; 
+    justify-content: center;
+    -webkit-box-align: center; 
+    -ms-flex-align: center; 
+    -webkit-align-items: center; 
+    align-items: center;
+    position: relative;
+}
+button:not(#btnRandomColor):hover, .upload-btn:hover {
+    background: #27272a !important;
+    color: #ffffff !important;
+}
+button:disabled {
+    opacity: 1; 
+    cursor: wait;
+}
+input[type="file"] { display: none; }
+.val { 
+    color: #000000; 
+    color: var(--accent); 
+    font-family: -apple-system, BlinkMacSystemFont, monospace; 
+    font-size: 0.9rem; 
+    font-weight: 600;
+}
+/* 预览图框 */
+.preview-box {
+    width: 100%;
+    height: 120px;
+    margin-bottom: 16px;
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex;
+    -webkit-box-align: center; 
+    -ms-flex-align: center; 
+    -webkit-align-items: center; 
+    align-items: center;
+    -webkit-box-pack: center; 
+    -ms-flex-pack: center; 
+    -webkit-justify-content: center; 
+    justify-content: center;
+    background: #000000;
+    overflow: hidden;
+    -webkit-flex-shrink: 0;
+    -ms-flex-negative: 0;
+    flex-shrink: 0;
+}
+.preview-box img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    -o-object-fit: cover;
+    object-fit: cover;
+}
+#clearImg {
+    position: absolute;
+    right: 16px;
+    cursor: pointer;
+    color: #9ca3af;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 300;
+    font-size: 1.2rem;
+    line-height: 1;
+    -webkit-transition: color 0.1s;
+    transition: color 0.1s;
+    padding: 4px;
+}
+#clearImg:hover { color: #d1d5db; }
+.export-wrapper {
+    margin-top: auto;
+    padding-top: 10px;
+}
+.export-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #3f3f46;
+    margin-bottom: 8px;
+}
+/* 兼容早期浏览器的弹性等比布局（替代 Grid 保证 Safari 9 均可用） */
+.download-group {
+    display: -webkit-box; 
+    display: -ms-flexbox; 
+    display: -webkit-flex; 
+    display: flex;
+    -ms-flex-wrap: wrap; 
+    -webkit-flex-wrap: wrap; 
+    flex-wrap: wrap;
+    -webkit-box-pack: justify; 
+    -ms-flex-pack: justify; 
+    -webkit-justify-content: space-between; 
+    justify-content: space-between;
+}
+.download-group button { 
+    width: 48%;
+    margin-top: 0; 
+    font-weight: 400; 
+    margin-bottom: 8px;
+}
+#btnRandomColor { 
+    width: 100%; 
+    background: #e4e4e7; 
+    color: #18181b; 
+    font-size: 0.9rem; 
+    font-weight: 500; 
+    padding: 10px 0; 
+    margin-bottom: 0; 
+}
+</style>
+</head>
+<body>
+<div class="controls">
+    <div class="preview-box" id="previewBox">
+        <span id="previewText" style="color: #a1a1aa; font-size: 0.9rem; font-weight: 600;">Image Preview</span>
+        <img id="previewImg" alt="Image Preview" style="display: none;">
+    </div>
+<label class="upload-btn">
+    <span id="uploadText">上传图片 Upload</span>
+    <span id="fileName" style="display: none;"></span>
+    <span id="clearImg" style="display: none;" title="取消当前图片">X</span>
+    <input type="file" id="imageUpload" accept="image/*">
+</label>
+
+<div class="control-group">
+    <div class="group-title"><span>颜色设置 (Colors)</span></div>
+    <div class="color-row">
+        <div class="color-col">
+            <span style="font-size: 0.75rem; color: #71717a;">图形</span>
+            <div class="color-input-wrapper">
+                <input type="color" id="colorCore" value="#A3A6A8">
+                <input type="text" id="colorCoreText" value="#A3A6A8" maxlength="7">
+            </div>
+        </div>
+        <div class="color-col">
+            <span style="font-size: 0.75rem; color: #71717a;">背景</span>
+            <div class="color-input-wrapper">
+                <input type="color" id="colorBg" value="#030303">
+                <input type="text" id="colorBgText" value="#030303" maxlength="7">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="control-group">
+    <label><span>图形阀值 (Threshold)</span> <span class="val" id="v_graphicThresh">220</span></label>
+    <input type="range" id="graphicThresh" min="0" max="255" value="220">
+</div>
+
+<div class="control-group">
+    <label><span>球面圆润度 (Roundness)</span> <span class="val" id="v_edgeSmooth">50</span></label>
+    <input type="range" id="edgeSmooth" min="1" max="150" value="50">
+</div>
+
+<!-- 图形融合 效果滑块 -->
+<div class="control-group">
+    <label><span>图形融合 (Inflate)</span> <span class="val" id="v_shapeInflate">10</span></label>
+    <input type="range" id="shapeInflate" min="0" max="150" value="10">
+</div>
+
+<div class="control-group">
+    <label><span>起伏破损 (Uneven/Craters)</span> <span class="val" id="v_smoothCurve">85</span></label>
+    <input type="range" id="smoothCurve" min="0" max="150" value="85">
+</div>
+
+<div class="control-group">
+    <label><span>立体厚度 (Thickness)</span> <span class="val" id="v_volume">100</span></label>
+    <input type="range" id="volume" min="20" max="500" value="100">
+</div>
+
+<div class="control-group">
+    <label><span>表面细节孔隙 (Pores)</span> <span class="val" id="v_texture">150</span></label>
+    <input type="range" id="texture" min="0" max="250" value="150">
+</div>
+
+<div class="control-group">
+    <label><span>光追阴影强度 (Shadows)</span> <span class="val" id="v_butter">70</span></label>
+    <input type="range" id="butter" min="0" max="100" value="70">
+</div>
+
+<div class="control-group">
+    <label><span>光影角度 (Light Angle)</span> <span class="val" id="v_lightAngle">320°</span></label>
+    <input type="range" id="lightAngle" min="0" max="360" value="320">
+</div>
+
+<div class="export-wrapper">
+    <div class="export-title">Export 导出</div>
+    <div class="download-group">
+        <button id="btnJpg">JPG</button>
+        <button id="btnPng">PNG</button> 
+        <button id="btnRandomColor" title="开启随机色彩模式">随机色彩 Random Color</button>
+    </div>
+</div>
+</div>
+<div class="canvas-area" id="canvasArea">
+    <canvas id="mainCanvas" width="1200" height="1600"></canvas>
+</div>
+<script>
+    // === 核心 Polyfills 垫片 (保障兼容早期系统的 Safari / Chrome 引擎) ===
+    if (!Math.hypot) { Math.hypot = function() { var y = 0, i = arguments.length; for (; i--;) y += arguments[i] * arguments[i]; return Math.sqrt(y); }; }
+    if (!Math.imul) { Math.imul = function(a, b) { var ah = (a >>> 16) & 0xffff, al = a & 0xffff, bh = (b >>> 16) & 0xffff, bl = b & 0xffff; return ((al * bl) + (((ah * bl + al * bh) << 16) >>> 0) | 0); }; }
+    window.requestAnimationFrame = window.requestAnimationFrame || window.webkitRequestAnimationFrame || window.mozRequestAnimationFrame || window.msRequestAnimationFrame || function(cb) { window.setTimeout(cb, 1000 / 60); };
+    
+    // 安全注入 passive 参数 (防止旧版浏览器将第三个参数识别为 capture 导致阻滞)
+    var passiveOpt = false;
+    try {
+        var opts = Object.defineProperty({}, 'passive', { get: function() { passiveOpt = { passive: false }; } });
+        window.addEventListener('test_passive', null, opts);
+        window.removeEventListener('test_passive', null, opts);
+    } catch (e) {}
+
+    (function () {
+        var types = [Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array];
+        types.forEach(function (T) {
+            if (typeof T !== 'undefined' && !T.prototype.fill) {
+                T.prototype.fill = function (value, start, end) {
+                    var len = this.length;
+                    var s = start === undefined ? 0 : (start < 0 ? Math.max(len + start, 0) : Math.min(start, len));
+                    var e = end === undefined ? len : (end < 0 ? Math.max(len + end, 0) : Math.min(end, len));
+                    for (; s < e; s++) this[s] = value;
+                    return this;
+                };
+            }
+        });
+    })();
+
+    const DOM = {
+        canvasArea: document.getElementById('canvasArea'),
+        graphicThresh: document.getElementById('graphicThresh'),
+        edgeSmooth: document.getElementById('edgeSmooth'),
+        shapeInflate: document.getElementById('shapeInflate'), 
+        smoothCurve: document.getElementById('smoothCurve'),
+        volume: document.getElementById('volume'),
+        texture: document.getElementById('texture'),
+        butter: document.getElementById('butter'),
+        lightAngle: document.getElementById('lightAngle'),
+        colorBg: document.getElementById('colorBg'),
+        colorCore: document.getElementById('colorCore'),
+        colorCoreText: document.getElementById('colorCoreText'),
+        colorBgText: document.getElementById('colorBgText'),
+        
+        previewBox: document.getElementById('previewBox'),
+        previewText: document.getElementById('previewText'),
+        previewImg: document.getElementById('previewImg'),
+        uploadText: document.getElementById('uploadText'),
+        fileName: document.getElementById('fileName'),
+        clearImg: document.getElementById('clearImg'),
+        canvas: document.getElementById('mainCanvas'),
+        imageUpload: document.getElementById('imageUpload'),
+        btnJpg: document.getElementById('btnJpg'),
+        btnPng: document.getElementById('btnPng'),
+        btnRandomColor: document.getElementById('btnRandomColor')
+    };
+
+    const canvas = DOM.canvas;
+    const ctx = canvas.getContext('2d');
+    let originalImage = new Image();
+    let imageVersion = 0;      
+    let cacheMain = {};        
+    let rafPending = false;
+    let currentObjectURL = null;   
+    let moveX = 0, moveY = 0;      
+
+    const EXPORT_W = 3510, EXPORT_H = 4680;   
+    const MAX_CANVAS_W = 1500;                
+
+    function scheduleRender() {
+        if (!originalImage.src || rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => { rafPending = false; renderEffect(); });
+    }
+
+    function updateRangeProgress(el) {
+        const min = parseFloat(el.min) || 0;
+        const max = parseFloat(el.max) || 100;
+        const val = parseFloat(el.value);
+        const percent = ((val - min) / (max - min)) * 100;
+        el.style.setProperty('--range-progress', percent + '%');
+    }
+
+    ['graphicThresh', 'edgeSmooth', 'shapeInflate', 'smoothCurve', 'volume', 'texture', 'butter', 'lightAngle'].forEach(id => {
+        const el = DOM[id];
+        updateRangeProgress(el);
+        el.addEventListener('input', (e) => {
+            updateRangeProgress(e.target);
+            document.getElementById('v_' + id).innerText = e.target.value + (id === 'lightAngle' ? '°' : '');
+            if(originalImage.src) scheduleRender();
+        });
+    });
+
+    function applyColorChange(colorEl) {
+        if (colorEl.id === 'colorBg') composeCanvas();
+        else if (originalImage.src) scheduleRender();
+    }
+    function handleColorInput(colorEl, textEl) {
+        textEl.value = colorEl.value.toUpperCase();
+        applyColorChange(colorEl);
+    }
+    function handleTextInput(textEl, colorEl) {
+        let val = textEl.value.replace(/^\s+|\s+$/g, '');
+        if (val.charAt(0) !== '#') val = '#' + val;
+        if (/^#[0-9A-F]{6}$/i.test(val)) { colorEl.value = val; applyColorChange(colorEl); }
+    }
+
+    DOM.colorCore.addEventListener('input', () => handleColorInput(DOM.colorCore, DOM.colorCoreText));
+    DOM.colorCoreText.addEventListener('input', () => handleTextInput(DOM.colorCoreText, DOM.colorCore));
+    DOM.colorBgText.addEventListener('input', () => handleTextInput(DOM.colorBgText, DOM.colorBg));
+    DOM.colorBg.addEventListener('input', () => handleColorInput(DOM.colorBg, DOM.colorBgText));
+
+    DOM.imageUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        let nameStr = file.name;
+        const dotIdx = nameStr.lastIndexOf('.');
+        if (dotIdx !== -1) nameStr = nameStr.substring(0, dotIdx);
+        if (nameStr.length > 8) nameStr = nameStr.substring(0, 8) + '...';
+
+        const URLObj = window.URL || window.webkitURL;
+        const url = URLObj.createObjectURL(file);
+
+        originalImage.onload = () => {
+            if (currentObjectURL && currentObjectURL !== url) URLObj.revokeObjectURL(currentObjectURL);
+            currentObjectURL = url;
+
+            imageVersion++;
+            moveX = 0; moveY = 0;
+
+            DOM.previewBox.style.background = getSubjectColor(originalImage);
+            DOM.previewBox.style.display = 'flex';
+            DOM.previewText.style.display = 'none'; 
+            DOM.previewImg.style.display = 'block';
+            DOM.previewImg.src = url;
+            
+            DOM.uploadText.style.display = 'none';
+            DOM.fileName.innerText = nameStr;
+            DOM.fileName.style.display = 'inline';
+            DOM.clearImg.style.display = 'block'; 
+            canvas.style.cursor = 'grab';
+
+            setTimeout(async () => { try { await renderEffect(); } catch (err) { alert('渲染失败：图片过大或内存不足'); } }, 50);
+        };
+        originalImage.onerror = () => { URLObj.revokeObjectURL(url); alert('图片解码失败'); };
+        originalImage.src = url;
+    });
+
+    DOM.clearImg.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        originalImage.removeAttribute('src');
+        DOM.imageUpload.value = ''; 
+        imageVersion++; moveX = 0; moveY = 0; hasLayer = false;
+        if (currentObjectURL) { (window.URL || window.webkitURL).revokeObjectURL(currentObjectURL); currentObjectURL = null; }
+        
+        DOM.previewBox.style.background = '#000000';
+        DOM.previewImg.style.display = 'none';
+        DOM.previewImg.removeAttribute('src');
+        DOM.previewText.style.display = 'block';
+        
+        DOM.fileName.style.display = 'none'; DOM.clearImg.style.display = 'none';
+        DOM.uploadText.style.display = 'inline'; canvas.style.cursor = 'default';
+        composeCanvas();
+    });
+
+    DOM.btnJpg.addEventListener('click', () => downloadImage('jpg'));
+    DOM.btnPng.addEventListener('click', () => downloadImage('png'));
+
+    function hexToRgb(hex) {
+        const match = hex.replace('#','').match(/.{1,2}/g);
+        return [parseInt(match[0],16), parseInt(match[1],16), parseInt(match[2],16)];
+    }
+
+    function getSubjectColor(imgElement) {
+        const t = document.createElement('canvas'); const tc = t.getContext('2d');
+        t.width = 64; t.height = 64; tc.drawImage(imgElement, 0, 0, 64, 64);
+        const data = tc.getImageData(0,0,64,64).data;
+        const counts = {}; let max = 0; let col = '#000000';
+        const q = (c) => Math.round(c/16)*16;
+        for(let i=0; i<data.length; i+=4){
+            if(data[i+3]<128) continue;
+            let k = q(data[i]) + ',' + q(data[i+1]) + ',' + q(data[i+2]);
+            counts[k] = (counts[k]||0)+1;
+            if(counts[k]>max){ max=counts[k]; col='rgb(' + q(data[i]) + ',' + q(data[i+1]) + ',' + q(data[i+2]) + ')'; }
+        }
+        return col;
+    }
+
+    DOM.btnRandomColor.addEventListener('click', () => {
+        const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+        const PAIRS = [
+            ['#FF0055', '#00F0FF'], ['#FF6600', '#0044FF'], ['#CCFF00', '#7000FF'],
+            ['#00FF88', '#FF0044'], ['#FFEA00', '#5500FF'], ['#FF0099', '#00FFCC'],
+            ['#0055FF', '#FFB300'], ['#00FF22', '#FF00CC'], ['#FF3300', '#00E5FF']
+        ];
+        let pair = pick(PAIRS).slice();
+        if (Math.random() < 0.5) pair.reverse();
+        
+        DOM.colorBg.value = pair[0]; DOM.colorCore.value = pair[1];
+        DOM.colorBgText.value = pair[0].toUpperCase(); DOM.colorCoreText.value = pair[1].toUpperCase();
+
+        if(originalImage.src) scheduleRender();
+        else { ctx.fillStyle = pair[0]; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    });
+
+    const MS_SEG = [
+        [], [[0,3]], [[1,0]], [[1,3]], [[2,1]], [[0,1],[2,3]], [[2,0]], [[2,3]],
+        [[3,2]], [[0,2]], [[1,2],[3,0]], [[1,2]], [[3,1]], [[0,1]], [[3,0]], []
+    ];
+    const MS_OUT = new Int8Array(32).fill(-1);
+    const MS_IN = new Int8Array(64).fill(-1);
+    for (let c = 0; c < 16; c++) {
+        MS_SEG[c].forEach((seg, si) => { MS_IN[c * 4 + seg[0]] = si; MS_OUT[c * 2 + si] = seg[1]; });
+    }
+
+    function traceContours(mask, W, H) {
+        const loops = [];
+        const PW = W + 2, CW = W + 1, CH = H + 1;
+        const pm = new Uint8Array(PW * (H + 2));
+        for (let y = 0; y < H; y++) {
+            const r = (y + 1) * PW + 1, m = y * W;
+            for (let x = 0; x < W; x++) pm[r + x] = mask[m + x];
+        }
+        const cases = new Uint8Array(CW * CH);
+        for (let cy = 0; cy < CH; cy++) {
+            for (let cx = 0; cx < CW; cx++) {
+                const b = cy * PW + cx;
+                cases[cy * CW + cx] = pm[b] | (pm[b + 1] << 1) | (pm[b + PW + 1] << 2) | (pm[b + PW] << 3);
+            }
+        }
+
+        const visited = new Uint8Array(CW * CH);
+        for (let cy0 = 0; cy0 < CH; cy0++) {
+            for (let cx0 = 0; cx0 < CW; cx0++) {
+                const ci0 = cy0 * CW + cx0;
+                const c0 = cases[ci0];
+                if (c0 === 0 || c0 === 15) continue;
+                const nseg = (c0 === 5 || c0 === 10) ? 2 : 1;
+                for (let s0 = 0; s0 < nseg; s0++) {
+                    if (visited[ci0] & (1 << s0)) continue;
+
+                    let cx = cx0, cy = cy0, si = s0;
+                    const xs = [], ys = [];
+                    while (true) {
+                        const ci = cy * CW + cx;
+                        visited[ci] |= (1 << si);
+                        const out = MS_OUT[cases[ci] * 2 + si];
+                        if (out === 0)      { xs.push(cx - 0.5); ys.push(cy - 1); }
+                        else if (out === 1) { xs.push(cx);       ys.push(cy - 0.5); }
+                        else if (out === 2) { xs.push(cx - 0.5); ys.push(cy); }
+                        else                { xs.push(cx - 1);   ys.push(cy - 0.5); }
+
+                        if (out === 0) cy -= 1; else if (out === 1) cx += 1; else if (out === 2) cy += 1; else cx -= 1;
+                        if (cx < 0 || cx >= CW || cy < 0 || cy >= CH) break;
+
+                        const nci = cy * CW + cx;
+                        const nsi = MS_IN[cases[nci] * 4 + ((out + 2) & 3)];
+                        if (nsi < 0) break;
+                        if (visited[nci] & (1 << nsi)) break;
+                        si = nsi;
+                    }
+                    if (xs.length >= 3) loops.push({ xs, ys });
+                }
+            }
+        }
+        return loops;
+    }
+
+    function smoothLoop(xs, ys, iterations) {
+        const n = xs.length;
+        if (n < 4) return;
+        const tempX = new Float32Array(n);
+        const tempY = new Float32Array(n);
+        for (let iter = 0; iter < iterations; iter++) {
+            for (let i = 0; i < n; i++) {
+                const prev = i === 0 ? n - 1 : i - 1;
+                const next = i === n - 1 ? 0 : i + 1;
+                tempX[i] = (xs[prev] + xs[i] * 2 + xs[next]) / 4;
+                tempY[i] = (ys[prev] + ys[i] * 2 + ys[next]) / 4;
+            }
+            for (let i = 0; i < n; i++) { xs[i] = tempX[i]; ys[i] = tempY[i]; }
+        }
+    }
+
+    function simplifyOpen(xs, ys, eps) {
+        const n = xs.length;
+        const keep = new Uint8Array(n);
+        keep[0] = 1; keep[n - 1] = 1;
+        const stack = [0, n - 1];
+        while (stack.length) {
+            const b = stack.pop(), a = stack.pop();
+            if (b - a < 2) continue;
+            const ax = xs[a], ay = ys[a], dx = xs[b] - ax, dy = ys[b] - ay;
+            const len = Math.sqrt(dx * dx + dy * dy);
+            let maxD = -1, maxI = -1;
+            for (let i = a + 1; i < b; i++) {
+                const d = len > 0 ? Math.abs(dy * (xs[i] - ax) - dx * (ys[i] - ay)) / len : Math.hypot(xs[i] - ax, ys[i] - ay);
+                if (d > maxD) { maxD = d; maxI = i; }
+            }
+            if (maxD > eps) { keep[maxI] = 1; stack.push(a, maxI, maxI, b); }
+        }
+        const idx = [];
+        for (let i = 0; i < n; i++) if (keep[i]) idx.push(i);
+        return idx;
+    }
+
+    function simplifyClosed(xs, ys, eps) {
+        const n = xs.length;
+        if (n < 4 || eps <= 0) return { xs, ys };
+        let k = 0, best = -1;
+        for (let i = 1; i < n; i++) {
+            const d = (xs[i] - xs[0]) * (xs[i] - xs[0]) + (ys[i] - ys[0]) * (ys[i] - ys[0]);
+            if (d > best) { best = d; k = i; }
+        }
+        const ax = xs.slice(0, k + 1), ay = ys.slice(0, k + 1);
+        const bx = xs.slice(k).concat([xs[0]]), by = ys.slice(k).concat([ys[0]]);
+        const ia = simplifyOpen(ax, ay, eps), ib = simplifyOpen(bx, by, eps);
+        const ox = [], oy = [];
+        for (const i of ia) { ox.push(ax[i]); oy.push(ay[i]); }
+        for (let j = 1; j < ib.length - 1; j++) { ox.push(bx[ib[j]]); oy.push(by[ib[j]]); }
+        return { xs: ox, ys: oy };
+    }
+
+    let smoothCanvas = null, smoothCtx = null;
+    function smoothSubjectMask(mask, W, H, eps, fullW) {
+        const K = (canvas.width > 0) ? (fullW / canvas.width) : 1.0;
+        const size = W * H;
+        const loops = traceContours(mask, W, H);
+        const minArea = 40 * (fullW / 600) * (fullW / 600); 
+
+        if (!smoothCanvas) smoothCanvas = document.createElement('canvas');
+        if (smoothCanvas.width !== W || smoothCanvas.height !== H) {
+            smoothCanvas.width = W; smoothCanvas.height = H;
+            smoothCtx = smoothCanvas.getContext('2d', { willReadFrequently: true });
+        } else {
+            smoothCtx.clearRect(0, 0, W, H);
+        }
+        const g = smoothCtx;
+        g.fillStyle = '#000';
+        g.beginPath();
+        for (const loop of loops) {
+            let area = 0;
+            const n0 = loop.xs.length;
+            for (let i = 0; i < n0; i++) {
+                const j = (i + 1) % n0;
+                area += loop.xs[i] * loop.ys[j] - loop.xs[j] * loop.ys[i];
+            }
+            if (Math.abs(area) / 2 < minArea) continue;
+
+            smoothLoop(loop.xs, loop.ys, Math.round(4 * K * K));
+            const poly = simplifyClosed(loop.xs, loop.ys, eps);
+            const n = poly.xs.length;
+            if (n < 3) continue;
+            
+            const px = poly.xs, py = poly.ys;
+            g.moveTo((px[n - 1] + px[0]) / 2, (py[n - 1] + py[0]) / 2);
+            for (let i = 0; i < n; i++) {
+                const j = (i + 1) % n;
+                g.quadraticCurveTo(px[i], py[i], (px[i] + px[j]) / 2, (py[i] + py[j]) / 2);
+            }
+            g.closePath();
+        }
+        g.fill('evenodd');
+
+        const d = g.getImageData(0, 0, W, H).data;
+        for (let i = 0; i < size; i++) {
+            mask[i] = d[i * 4 + 3] > 0 ? 1 : 0;
+        }
+    }
+
+    function computeEDT(mask, W, H) {
+        let f = new Float64Array(Math.max(W, H));
+        let d = new Float64Array(Math.max(W, H));
+        let v = new Int32Array(Math.max(W, H));
+        let z = new Float64Array(Math.max(W, H) + 1);
+
+        function edt1d(n) {
+            let k = 0; v[0] = 0; z[0] = -1e9; z[1] = 1e9;
+            for (let q = 1; q < n; q++) {
+                let s = ((f[q] + q*q) - (f[v[k]] + v[k]*v[k])) / (2*q - 2*v[k]);
+                while (s <= z[k]) {
+                    k--;
+                    s = ((f[q] + q*q) - (f[v[k]] + v[k]*v[k])) / (2*q - 2*v[k]);
+                }
+                k++; v[k] = q; z[k] = s; z[k+1] = 1e9;
+            }
+            k = 0;
+            for (let q = 0; q < n; q++) {
+                while (z[k+1] < q) k++;
+                d[q] = (q - v[k])*(q - v[k]) + f[v[k]];
+            }
+        }
+
+        let grid = new Float64Array(mask);
+        for (let x = 0; x < W; x++) {
+            for (let y = 0; y < H; y++) f[y] = grid[y * W + x];
+            edt1d(H);
+            for (let y = 0; y < H; y++) grid[y * W + x] = d[y];
+        }
+        for (let y = 0; y < H; y++) {
+            for (let x = 0; x < W; x++) f[x] = grid[y * W + x];
+            edt1d(W);
+            for (let x = 0; x < W; x++) grid[y * W + x] = d[x];
+        }
+        return grid;
+    }
+
+    function drawCrater(Z, W, H, cx, cy, R, maxDepth, isSoft) {
+        let x0 = Math.max(0, Math.floor(cx - R));
+        let x1 = Math.min(W - 1, Math.ceil(cx + R));
+        let y0 = Math.max(0, Math.floor(cy - R));
+        let y1 = Math.min(H - 1, Math.ceil(cy + R));
+        let R2 = R * R;
+        for (let y = y0; y <= y1; y++) {
+            let dy = y - cy; let dy2 = dy * dy;
+            let row = y * W;
+            for (let x = x0; x <= x1; x++) {
+                let dx = x - cx;
+                let d2 = dx * dx + dy2;
+                if (d2 < R2) {
+                    let localDepth;
+                    if (isSoft) {
+                        let t = Math.sqrt(d2) / R; 
+                        localDepth = maxDepth * (1.0 + Math.cos(t * Math.PI)) * 0.5;
+                    } else {
+                        localDepth = maxDepth * Math.sqrt(1.0 - d2/R2);
+                    }
+                    Z[row + x] = Math.max(0, Z[row + x] - localDepth);
+                }
+            }
+        }
+    }
+
+    async function renderConcreteAsync(outW, outH, cache, release, isExport = false) {
+        const yieldMs = async () => {
+            if (isExport) await new Promise(r => setTimeout(r, 0));
+        };
+
+        const K = (canvas.width > 0) ? (outW / canvas.width) : 1.0; 
+        const s = outW / 1200;
+        const size = outW * outH;
+
+        const thresh = Math.min(254, parseInt(DOM.graphicThresh.value));
+        const roundness = Math.max(1.0, parseInt(DOM.edgeSmooth.value) * s);
+        const shapeInflate = parseInt(DOM.shapeInflate.value); 
+        
+        const thicknessScale = parseInt(DOM.volume.value) / 20.0;
+        const chipAmt = parseInt(DOM.smoothCurve.value); 
+        const texAmt = parseInt(DOM.texture.value);
+        const butterAmt = parseInt(DOM.butter.value) / 100.0;
+        const lightAngle = parseInt(DOM.lightAngle.value) * Math.PI / 180;
+        const coreColor = hexToRgb(DOM.colorCore.value);
+
+        const lkey = outW + '|' + imageVersion;
+        if (cache.lkey !== lkey) {
+            await yieldMs();
+            const off = document.createElement('canvas'); off.width = outW; off.height = outH;
+            const offCtx = off.getContext('2d', { willReadFrequently: true });
+            offCtx.fillStyle = 'white'; offCtx.fillRect(0, 0, outW, outH);
+            const imgScale = Math.min(outW / originalImage.width, outH / originalImage.height);
+            const drawW = Math.max(1, Math.round(originalImage.width * imgScale));
+            const drawH = Math.max(1, Math.round(originalImage.height * imgScale));
+            offCtx.drawImage(originalImage, Math.round((outW - drawW) / 2), Math.round((outH - drawH) / 2), drawW, drawH);
+            const imgData = offCtx.getImageData(0, 0, outW, outH).data;
+
+            const luma = new Float32Array(size);
+            for (let i = 0; i < size; i++) {
+                const idx = i * 4;
+                luma[i] = imgData[idx+3] < 128 ? 1e9 : imgData[idx]*0.299 + imgData[idx+1]*0.587 + imgData[idx+2]*0.114;
+            }
+            cache.lkey = lkey; cache.luma = luma;
+        }
+
+        const k1 = outW + '|' + thresh + '|' + imageVersion;
+        if (cache.k1 !== k1) {
+            await yieldMs();
+            const bin = (cache.bin && cache.bin.length === size) ? cache.bin : new Uint8Array(size);
+            let minX = outW, maxX = -1, minY = outH, maxY = -1;
+            for (let y = 0; y < outH; y++) {
+                if (isExport && (y % 512 === 0)) await yieldMs();
+                let o = y * outW; let rowMin = -1, rowMax = -1;
+                for (let x = 0; x < outW; x++) {
+                    if (cache.luma[o + x] > thresh) bin[o + x] = 0;
+                    else { bin[o + x] = 1; if (rowMin < 0) rowMin = x; rowMax = x; }
+                }
+                if (rowMin >= 0) {
+                    if (rowMin < minX) minX = rowMin; if (rowMax > maxX) maxX = rowMax;
+                    if (y < minY) minY = y; maxY = y;
+                }
+            }
+            cache.bin = bin; cache.k1 = k1;
+            cache.bbox = maxX < 0 ? null : { minX, maxX, minY, maxY };
+        }
+        
+        const M = Math.ceil(80 * s); 
+        const bb = cache.bbox;
+        let x0 = 0, y0 = 0, x1 = -1, y1 = -1;
+        if (bb) {
+            x0 = Math.max(0, bb.minX - M); x1 = Math.min(outW - 1, bb.maxX + M);
+            y0 = Math.max(0, bb.minY - M); y1 = Math.min(outH - 1, bb.maxY + M);
+        }
+        const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+
+        const k2 = k1 + '|' + shapeInflate;
+        if (cache.k2 !== k2) {
+            await yieldMs();
+            let m2 = null;
+            if (bb) {
+                m2 = new Uint8Array(cw * ch);
+                for (let y = 0; y < ch; y++) {
+                    const srcRow = (y0 + y) * outW + x0;
+                    m2.set(cache.bin.subarray(srcRow, srcRow + cw), y * cw);
+                }
+                if (shapeInflate > 0) {
+                    smoothSubjectMask(m2, cw, ch, shapeInflate * outW / 600, outW);
+                }
+            }
+            cache.m2 = m2; cache.k2 = k2;
+        }
+
+        const dkey = k2; 
+        if (cache.dkey !== dkey) {
+            await yieldMs();
+            const sdf = (cache.sdf && cache.sdf.length === size) ? cache.sdf : new Float32Array(size);
+            sdf.fill(-1000); 
+
+            if (bb) {
+                const maskIn = new Float64Array(cw * ch);
+                const maskOut = new Float64Array(cw * ch);
+                
+                for (let y = 0; y < ch; y++) {
+                    const dstRow = y * cw;
+                    for (let x = 0; x < cw; x++) {
+                        let isSolid = cache.m2[dstRow + x]; 
+                        maskIn[dstRow + x] = isSolid ? 1e9 : 0; 
+                        maskOut[dstRow + x] = isSolid ? 0 : 1e9; 
+                    }
+                }
+                
+                await yieldMs();
+                let distIn = computeEDT(maskIn, cw, ch);
+                await yieldMs();
+                let distOut = computeEDT(maskOut, cw, ch);
+                await yieldMs();
+
+                for (let y = 0; y < ch; y++) {
+                    if (isExport && (y % 512 === 0)) await yieldMs();
+                    const dstRow = (y0 + y) * outW + x0;
+                    const srcRow = y * cw;
+                    for (let x = 0; x < cw; x++) {
+                        sdf[dstRow + x] = Math.sqrt(distIn[srcRow + x]) - Math.sqrt(distOut[srcRow + x]);
+                    }
+                }
+
+                let sdfTemp = new Float32Array(cw * ch);
+                let smoothPassesSDF = Math.max(1, Math.round(3 * K * K)); 
+                for (let p = 0; p < smoothPassesSDF; p++) {
+                    await yieldMs();
+                    for (let y = 1; y < ch - 1; y++) {
+                        let r = y * cw;
+                        let dstRow = (y0 + y) * outW + x0;
+                        for (let x = 1; x < cw - 1; x++) {
+                            sdfTemp[r + x] = (sdf[dstRow + x - 1] + sdf[dstRow + x]*2.0 + sdf[dstRow + x + 1]) * 0.25;
+                        }
+                    }
+                    await yieldMs();
+                    for (let y = 1; y < ch - 1; y++) {
+                        let r = y * cw;
+                        let rU = (y - 1) * cw;
+                        let rD = (y + 1) * cw;
+                        let dstRow = (y0 + y) * outW + x0;
+                        for (let x = 1; x < cw - 1; x++) {
+                            sdf[dstRow + x] = (sdfTemp[rU + x] + sdfTemp[r + x]*2.0 + sdfTemp[rD + x]) * 0.25;
+                        }
+                    }
+                }
+            }
+            cache.dkey = dkey; cache.sdf = sdf;
+        }
+        const sdf = cache.sdf;
+        if (release) { cache.luma = null; cache.bin = null; cache.m2 = null; } 
+
+        const hkey = dkey + '|' + roundness + '|' + thicknessScale + '|' + chipAmt + '|' + texAmt;
+        if (cache.hkey !== hkey) {
+            await yieldMs();
+            const Z = (cache.Z && cache.Z.length === size) ? cache.Z : new Float32Array(size);
+            Z.fill(0);
+            
+            if (bb) {
+                for (let y = y0; y <= y1; y++) {
+                    if (isExport && (y % 512 === 0)) await yieldMs();
+                    const row = y * outW;
+                    for (let x = x0; x <= x1; x++) {
+                        let idx = row + x;
+                        let d = sdf[idx];
+                        if (d <= 0) {
+                            Z[idx] = 0;
+                        } else if (d >= roundness) {
+                            Z[idx] = roundness * thicknessScale;
+                        } else {
+                            Z[idx] = Math.sqrt(roundness * roundness - (roundness - d) * (roundness - d)) * thicknessScale;
+                        }
+                    }
+                }
+
+                let randSeed = 999; 
+                function rnd() {
+                    randSeed = (randSeed * 1664525 + 1013904223) | 0;
+                    return (randSeed >>> 0) / 4294967296;
+                }
+
+                let baseT = roundness * thicknessScale;
+                let areaForCount = (cw / K) * (ch / K);
+
+                let numMacro = Math.floor((chipAmt / 100) * areaForCount / 10000);
+                for (let i = 0; i < numMacro; i++) {
+                    let cx = x0 + rnd() * cw; let cy = y0 + rnd() * ch;
+                    let R = (35 + rnd() * 80) * s; 
+                    let depth = (0.2 + rnd() * 0.4) * baseT; 
+                    drawCrater(Z, outW, outH, cx, cy, R, depth, true); 
+                }
+
+                await yieldMs();
+                let numLarge = Math.floor((chipAmt / 100) * areaForCount / 4500);
+                for (let i = 0; i < numLarge; i++) {
+                    let cx = x0 + rnd() * cw; let cy = y0 + rnd() * ch;
+                    let R = (12 + rnd() * 38) * s; 
+                    let depth = (0.5 + rnd() * 0.8) * baseT; 
+                    drawCrater(Z, outW, outH, cx, cy, R, depth, false); 
+                }
+
+                await yieldMs();
+                let numMed = Math.floor((texAmt / 100) * areaForCount / 800);
+                for (let i = 0; i < numMed; i++) {
+                    let cx = x0 + rnd() * cw; let cy = y0 + rnd() * ch;
+                    let R = (3.0 + rnd() * 10.0) * s; 
+                    let depth = (0.35 + rnd() * 0.45) * baseT;
+                    drawCrater(Z, outW, outH, cx, cy, R, depth, false);
+                }
+
+                await yieldMs();
+                let numSmall = Math.floor((texAmt / 100) * areaForCount / 110);
+                for (let i = 0; i < numSmall; i++) {
+                    let cx = x0 + rnd() * cw; let cy = y0 + rnd() * ch;
+                    let R = (0.8 + rnd() * 2.6) * s; 
+                    let depth = (0.25 + rnd() * 0.45) * baseT;
+                    drawCrater(Z, outW, outH, cx, cy, R, depth, false);
+                }
+
+                if (!cache.tempZ || cache.tempZ.length !== size) {
+                    cache.tempZ = new Float32Array(size);
+                }
+                let tempZ = cache.tempZ;
+                
+                let p_prev = Math.max(2, Math.floor(4 * (canvas.width > 0 ? canvas.width/1200 : s)));
+                let smoothPasses = Math.max(2, Math.round(p_prev * K * K)); 
+                
+                for (let p = 0; p < smoothPasses; p++) {
+                    await yieldMs();
+                    for (let y = y0; y <= y1; y++) {
+                        let row = y * outW;
+                        for (let x = x0; x <= x1; x++) {
+                            let idx = row + x;
+                            let L = x > x0 ? Z[idx - 1] : Z[idx];
+                            let R = x < x1 ? Z[idx + 1] : Z[idx];
+                            tempZ[idx] = (L + Z[idx]*2.0 + R) * 0.25;
+                        }
+                    }
+                    await yieldMs();
+                    for (let y = y0; y <= y1; y++) {
+                        let row = y * outW;
+                        let rowU = y > y0 ? (y - 1) * outW : row;
+                        let rowD = y < y1 ? (y + 1) * outW : row;
+                        for (let x = x0; x <= x1; x++) {
+                            let idx = row + x;
+                            Z[idx] = (tempZ[rowU + x] + tempZ[idx]*2.0 + tempZ[rowD + x]) * 0.25;
+                        }
+                    }
+                }
+            }
+            cache.hkey = hkey; cache.Z = Z; cache.BaseThickness = roundness * thicknessScale;
+        }
+        const Z = cache.Z, BaseThickness = cache.BaseThickness;
+
+        let pixels = cache.pixels;
+        if (!pixels || pixels.length !== size * 4) { pixels = new Uint8ClampedArray(size * 4); cache.pixels = pixels; }
+        else pixels.fill(0);
+
+        let lx = Math.sqrt(0.7 * 0.7 + 0.5 * 0.5) * Math.cos(lightAngle), ly = Math.sqrt(0.7 * 0.7 + 0.5 * 0.5) * Math.sin(lightAngle), lz = 0.5; 
+        const llen = Math.sqrt(lx*lx + ly*ly + lz*lz);
+        lx/=llen; ly/=llen; lz/=llen;
+
+        let hx = lx, hy = ly, hz = lz + 1.0;
+        const hlen = Math.sqrt(hx*hx + hy*hy + hz*hz);
+        hx/=hlen; hy/=hlen; hz/=hlen;
+
+        const CL_N = 1024;
+        const colorLut = new Float32Array(CL_N * 3);
+        for (let i = 0; i < CL_N; i++) {
+            const t = i / (CL_N - 1);
+            for (let c = 0; c < 3; c++) {
+                const body = coreColor[c];
+                const dark = body * 0.05; 
+                const light = body + (255 - body) * 0.65;
+                colorLut[i * 3 + c] = t < 0.45 ? dark + (body - dark) * (t / 0.45)
+                                               : body + (light - body) * ((t - 0.45) / 0.55);
+            }
+        }
+        
+        const GL_N = 2048;
+        const gammaLut = new Float32Array(GL_N + 1);
+        for (let i = 0; i <= GL_N; i++) gammaLut[i] = Math.pow(i / GL_N, 0.45); 
+
+        const shadowStrength = 1.0 + butterAmt * 4.0; 
+        const specAmt = (0.02 + butterAmt * 0.05) * 255; 
+
+        const LUT_N = 2048;
+        const powLut = new Float32Array(LUT_N + 1);
+        for (let i = 0; i <= LUT_N; i++) powLut[i] = Math.pow(i / LUT_N, shadowStrength);
+
+        await yieldMs();
+        if (bb) {
+            const ya = Math.max(1, y0), yb = Math.min(outH - 2, y1);
+            const xa = Math.max(1, x0), xb = Math.min(outW - 2, x1);
+            
+            for (let y = ya; y <= yb; y++) {
+                if (isExport && (y % 64 === 0)) await yieldMs(); 
+                const row = y * outW;
+                for (let x = xa; x <= xb; x++) {
+                    const idx = row + x;
+                    
+                    let dist = sdf[idx];
+                    let alpha = Math.max(0, Math.min(255, (dist / K) * 160 + 128)); 
+                    if (alpha <= 0) continue; 
+                    
+                    let localZ = Z[idx];
+
+                    let hL = Z[idx - 1], hR = Z[idx + 1];
+                    let hU = Z[idx - outW], hD = Z[idx + outW];
+                    let hUL = Z[idx - outW - 1], hUR = Z[idx - outW + 1];
+                    let hDL = Z[idx + outW - 1], hDR = Z[idx + outW + 1];
+
+                    let nx = ((hL - hR)*2.0 + hUL - hUR + hDL - hDR) / 8.0;
+                    let ny = ((hU - hD)*2.0 + hUL - hDL + hUR - hDR) / 8.0;
+                    let nz = 1.0 * K; 
+
+                    let laplacian = hL + hR + hU + hD - 4.0 * localZ;
+                    let isConcave = (laplacian / K) > 0.1; 
+
+                    let refX = Math.floor(x / K);
+                    let refY = Math.floor(y / K);
+                    let refIdx = refY * (canvas.width > 0 ? canvas.width : outW) + refX;
+
+                    let hh = Math.imul(refIdx ^ 0x9E3779B9, 0x85EBCA6B);
+                    hh ^= hh >>> 13; hh = Math.imul(hh, 0xC2B2AE35); hh ^= hh >>> 16;
+                    let randBase = (hh >>> 0) / 4294967296.0;
+
+                    if (isConcave) {
+                        nx += (randBase - 0.5) * 0.7;
+                        ny += (randBase - 0.5) * 0.7;
+                    } else {
+                        nx += (randBase - 0.5) * 0.05; 
+                        ny += (randBase - 0.5) * 0.05;
+                    }
+
+                    const inv = 1.0 / Math.hypot(nx, ny, nz);
+                    nx *= inv; ny *= inv; nz *= inv;
+
+                    let diffuse = Math.max(0, nx*lx + ny*ly + nz*lz);   
+                    diffuse = powLut[(diffuse * LUT_N + 0.5) | 0];
+
+                    let shadow = 1.0;
+                    if (localZ < BaseThickness - 0.5 * K || Math.abs(hL - hR) > 1.0 * K || Math.abs(hU - hD) > 1.0 * K) {
+                        let sx = x, sy = y, sz = localZ;
+                        let lenXY = Math.hypot(lx, ly) + 0.0001;
+                        let stepX = (lx / lenXY) * 1.5 * K; 
+                        let stepY = (ly / lenXY) * 1.5 * K;
+                        let stepZ = (lz / lenXY) * 1.5 * K;
+                        
+                        for (let k = 0; k < 12; k++) {
+                            sx += stepX; sy += stepY; sz += stepZ;
+                            let ix = sx | 0, iy = sy | 0;
+                            if (ix < x0 || ix > x1 || iy < y0 || iy > y1) break;
+                            if (Z[iy * outW + ix] > sz + 0.5 * K) {
+                                shadow = 0.1; 
+                                break;
+                            }
+                        }
+                    }
+
+                    let ao = 0.12 + 0.88 * Math.min(1.0, localZ / BaseThickness);
+                    let shading = ao * (0.2 + diffuse * 0.8) * shadow; 
+                    
+                    if (shading > 1) shading = 1; if (shading < 0) shading = 0;
+                    const ci = ((gammaLut[(shading * GL_N + 0.5) | 0] * (CL_N - 1) + 0.5) | 0) * 3;
+
+                    let sa = nx*hx + ny*hy + nz*hz;
+                    if (sa < 0) sa = 0; else if (sa > 1) sa = 1;
+                    const specular = Math.pow(sa, 24.0) * specAmt * ao * 1.5; 
+
+                    let speckles = 0;
+                    if (randBase < 0.08) speckles = -65; 
+                    else if (randBase > 0.96) speckles = 25;  
+                    const grain = (randBase - 0.5) * 12;     
+
+                    const pIdx = idx * 4;
+                    pixels[pIdx]   = colorLut[ci]     + specular + speckles + grain;
+                    pixels[pIdx+1] = colorLut[ci + 1] + specular + speckles + grain;
+                    pixels[pIdx+2] = colorLut[ci + 2] + specular + speckles + grain;
+                    pixels[pIdx+3] = alpha; 
+                }
+            }
+        }
+        return { pixels, W: outW, H: outH };
+    }
+
+    function makeImageData(pixels, w, h) {
+        try { return new ImageData(pixels, w, h); }
+        catch (e) { const id = ctx.createImageData(w, h); id.data.set(pixels); return id; }
+    }
+
+    function resultToLayer(res) {
+        const layer = document.createElement('canvas');
+        layer.width = res.W; layer.height = res.H;
+        layer.getContext('2d').putImageData(makeImageData(res.pixels, res.W, res.H), 0, 0);
+        return layer;
+    }
+
+    const previewLayer = document.createElement('canvas');
+    const previewLayerCtx = previewLayer.getContext('2d');
+    let hasLayer = false;
+
+    function composeCanvas() {
+        ctx.fillStyle = DOM.colorBg.value;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (hasLayer && originalImage.src && previewLayer.width > 0) {
+            const dx = moveX * canvas.width;
+            const dy = moveY * canvas.width;
+            ctx.drawImage(previewLayer, Math.round(dx), Math.round(dy));
+        }
+    }
+
+    let effectRenderId = 0;
+    async function renderEffect() {
+        if (!originalImage.src) return;
+        const currentId = ++effectRenderId;
+        let targetW = canvas.width;
+        let targetH = canvas.height;
+        const res = await renderConcreteAsync(targetW, targetH, cacheMain, false, false);
+        if (currentId !== effectRenderId) return; 
+        
+        if (previewLayer.width !== res.W || previewLayer.height !== res.H) {
+            previewLayer.width = res.W; previewLayer.height = res.H;
+        }
+        previewLayerCtx.putImageData(makeImageData(res.pixels, res.W, res.H), 0, 0);
+        hasLayer = true;
+        composeCanvas();
+    }
+
+    let composePending = false;
+    function scheduleCompose() {
+        if (composePending) return;
+        composePending = true;
+        requestAnimationFrame(() => { composePending = false; composeCanvas(); });
+    }
+
+    let dragging = false, dragLastX = 0, dragLastY = 0;
+    function dragStart(x, y) {
+        if (!originalImage.src) return false;
+        dragging = true; dragLastX = x; dragLastY = y;
+        canvas.style.cursor = 'grabbing';
+        return true;
+    }
+    function dragMove(x, y) {
+        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const k = 1 / rect.width;   
+        moveX += (x - dragLastX) * k; moveY += (y - dragLastY) * k;
+        
+        const maxMove = 1;
+        moveX = Math.max(-maxMove, Math.min(maxMove, moveX));
+        moveY = Math.max(-maxMove * 1.34, Math.min(maxMove * 1.34, moveY));
+        
+        dragLastX = x; dragLastY = y;
+        scheduleCompose();
+    }
+    function dragEnd() {
+        if (!dragging) return;
+        dragging = false; canvas.style.cursor = originalImage.src ? 'grab' : 'default';
+    }
+
+    if (window.PointerEvent) {
+        canvas.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            if (dragStart(e.clientX, e.clientY)) { try { canvas.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); }
+        }, passiveOpt);
+        canvas.addEventListener('pointermove', (e) => { if (dragging) { dragMove(e.clientX, e.clientY); e.preventDefault(); } }, passiveOpt);
+        canvas.addEventListener('pointerup', dragEnd, passiveOpt);
+        canvas.addEventListener('pointercancel', dragEnd, passiveOpt);
+    } else {
+        canvas.addEventListener('mousedown', (e) => { if (e.button === 0 && dragStart(e.clientX, e.clientY)) e.preventDefault(); }, passiveOpt);
+        window.addEventListener('mousemove', (e) => dragMove(e.clientX, e.clientY)); 
+        window.addEventListener('mouseup', dragEnd);
+        canvas.addEventListener('touchstart', (e) => { if (e.touches.length === 1 && dragStart(e.touches[0].clientX, e.touches[0].clientY)) e.preventDefault(); }, passiveOpt);
+        canvas.addEventListener('touchmove', (e) => { if (dragging && e.touches.length === 1) { dragMove(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); } }, passiveOpt);
+        canvas.addEventListener('touchend', dragEnd, passiveOpt); 
+        canvas.addEventListener('touchcancel', dragEnd, passiveOpt);
+    }
+    canvas.addEventListener('dblclick', () => { if (!originalImage.src) return; moveX = 0; moveY = 0; scheduleCompose(); });
+
+    function fitCanvas() {
+        const area = DOM.canvasArea;
+        const cs = window.getComputedStyle(area);
+        const availW = area.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+        const availH = area.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+        if (!(availW > 50 && availH > 50)) return false;
+
+        const dpr = window.devicePixelRatio || 1;
+        const unit = Math.min(availW / 3, availH / 4);                 
+        let W = Math.floor(unit * 3 * dpr / 3) * 3;                    
+        W = Math.max(300, Math.min(MAX_CANVAS_W, W));
+        const H = W / 3 * 4;
+
+        let cssW = W / dpr;
+        if (cssW > unit * 3 + 0.5 || W === MAX_CANVAS_W || W === 300) cssW = unit * 3;
+        canvas.style.width = cssW + 'px'; canvas.style.height = (cssW / 3 * 4) + 'px';
+
+        if (W === canvas.width && H === canvas.height) return false;
+        canvas.width = W; canvas.height = H;   
+        return true;
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(async () => {
+            if (fitCanvas()) {
+                if (originalImage.src) await renderEffect(); else composeCanvas();
+            }
+        }, 80);
+    });
+
+    function canvasToBlob(cv, type, quality, cb) {
+        if (cv.toBlob) { cv.toBlob(cb, type, quality); return; }
+        const data = atob(cv.toDataURL(type, quality).split(',')[1]);
+        const arr = new Uint8Array(data.length);
+        for (let i = 0; i < data.length; i++) arr[i] = data.charCodeAt(i);
+        cb(new Blob([arr], { type: type }));
+    }
+
+    function saveBlob(blob, name) {
+        if (window.navigator && window.navigator.msSaveOrOpenBlob) { window.navigator.msSaveOrOpenBlob(blob, name); return; }
+        const URLObj = window.URL || window.webkitURL; const url = URLObj.createObjectURL(blob);
+        const a = document.createElement('a');
+        if (typeof a.download === 'undefined') { window.open(url, '_blank'); return; }
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URLObj.revokeObjectURL(url), 4000);
+    }
+
+    function downloadImage(format) {
+        if(!originalImage.src) return alert('请先上传图片');
+        const btn = DOM[format === 'jpg' ? 'btnJpg' : 'btnPng'];
+        const oldText = btn.innerText;
+        btn.disabled = true;
+        btn.innerText = "下载中..."; 
+
+        setTimeout(async () => {
+            try {
+                const EW = EXPORT_W, EH = EXPORT_H;
+                const exportCache = {};
+                const res = await renderConcreteAsync(EW, EH, exportCache, true, true); 
+
+                const outCanvas = document.createElement('canvas');
+                outCanvas.width = EW; outCanvas.height = EH;
+                const oc = outCanvas.getContext('2d');
+                
+                if (format === 'jpg') {
+                    oc.fillStyle = DOM.colorBg.value; 
+                    oc.fillRect(0, 0, EW, EH);
+                }
+                
+                const exportLayer = document.createElement('canvas');
+                exportLayer.width = EW; exportLayer.height = EH;
+                exportLayer.getContext('2d').putImageData(makeImageData(res.pixels, EW, EH), 0, 0);
+
+                const dx = moveX * EW; const dy = moveY * EW;
+                oc.drawImage(exportLayer, Math.round(dx), Math.round(dy));
+
+                const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
+                canvasToBlob(outCanvas, mimeType, format === 'jpg' ? 1.0 : undefined, (blob) => {
+                    saveBlob(blob, 'chiseled_concrete_' + Date.now() + '.' + format);
+                    outCanvas.width = 1; outCanvas.height = 1; 
+                    exportLayer.width = 1; exportLayer.height = 1;
+                    btn.disabled = false;
+                    btn.innerText = oldText;
+                });
+            } catch (err) { 
+                alert("导出异常/Export Error (图片尺寸过大或内存不足)"); 
+                btn.disabled = false; 
+                btn.innerText = oldText;
+            }
+        }, 50);
+    }
+
+    (function init() {
+        if (!canvas.getContext || typeof Uint8ClampedArray === 'undefined' || !(window.URL || window.webkitURL)) {
+            alert('当前浏览器版本过低，请升级到较新的系统版本或浏览器后使用'); return;
+        }
+        fitCanvas(); composeCanvas();
+    })();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
